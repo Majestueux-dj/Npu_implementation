@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>8. Quantifier par tenseur - DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "8. Quantifier par tenseur";
+        var mkdocs_page_input_path = "09_par_tenseur.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Accueil</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="02_preparer_la_carte.html">1. Préparer la carte</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="04_hardnet_sur_le_npu.html">3. HarDNet sur le NPU</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="05_integration_ros.html">4. Brancher le NPU sur ROS</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="07_entree_int8.html">6. Envoyer l'image en int8</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="08_profil.html">7. Où passe le temps</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">8. Quantifier par tenseur</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#pourquoi-le-mode-par-canal-coute-cher-ici">Pourquoi le mode par canal coûte cher ici</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-reconversion">La reconversion</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-precision">La précision</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#le-temps">Le temps</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-verification-par-le-profil">La vérification par le profil</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#dans-la-chaine">Dans la chaîne</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">8. Quantifier par tenseur</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="8-quantifier-par-tenseur">8. Quantifier par tenseur</h1>
+<p>Les convolutions étaient quantifiées par canal, le mode par défaut d'onnx2tf. Pour vérifier le lien
+avec les 70 opérations « BatchNorm », on a reconverti le modèle en mode par tenseur.</p>
+<h2 id="pourquoi-le-mode-par-canal-coute-cher-ici">Pourquoi le mode par canal coûte cher ici</h2>
+<p>Après chaque convolution, le résultat est ramené en int8 avec un facteur.</p>
+<p>En mode par tenseur, il y a un seul facteur pour toute la couche. L'unité de convolution l'applique
+directement à la fin de son calcul.</p>
+<p>En mode par canal, il y a un facteur par canal. Le pilote fait alors deux étapes :</p>
+<ol>
+<li>la convolution écrit son résultat en float16 dans la DDR ;</li>
+<li>une opération « BatchNorm » relit ce résultat, applique le facteur de chaque canal, et écrit le
+   résultat en int8 dans la DDR.</li>
+</ol>
+<p>Le pilote utilise le programme prévu pour les couches BatchNorm, car le calcul est le même. C'est
+pour cela que ces opérations portent ce nom dans le profil.</p>
+<div class="mermaid">flowchart TB
+    subgraph C["Par canal"]
+        C1["Convolution"] --&gt;|"float16, via la DDR"| C2["« BatchNorm »&lt;br/&gt;facteur par canal"]
+        C2 --&gt;|"int8, via la DDR"| C3["Couche suivante"]
+    end
+    subgraph T["Par tenseur"]
+        T1["Convolution&lt;br/&gt;facteur appliqué directement"] --&gt;|"int8, via la DDR"| T3["Couche suivante"]
+    end</div>
+<p>On n'a pas trouvé de documentation NXP là-dessus. C'est une déduction à partir du profil : 70
+opérations « BatchNorm » en mode par canal, une par convolution, et plus aucune en mode par tenseur.</p>
+<h2 id="la-reconversion">La reconversion</h2>
+<p>Même modèle ONNX, mêmes images de calibration. Seule l'option <code>-qt per-tensor</code> s'ajoute :</p>
+<div class="highlight"><pre><span></span><code>onnx2tf<span class="w"> </span>-i<span class="w"> </span>updates/model/hardnet_simdata_1024_512.onnx<span class="w"> </span>-o<span class="w"> </span>convert_model/hardnet_simdata_tf_per_tensor<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>-ois<span class="w"> </span>x:1,3,512,1024<span class="w"> </span>-oiqt<span class="w"> </span>-qt<span class="w"> </span>per-tensor<span class="w"> </span>-cind<span class="w"> </span>x<span class="w"> </span>calib.npy<span class="w"> </span><span class="s2">&quot;[[[[0,0,0]]]]&quot;</span><span class="w"> </span><span class="s2">&quot;[[[[1,1,1]]]]&quot;</span>
+</code></pre></div>
+<p>Le fichier sort avec le même nom que l'ancien, d'où le renommage à la copie sur la carte :</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>convert_model/hardnet_simdata_tf_per_tensor/hardnet_simdata_1024_512_full_integer_quant.tflite<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>root@&lt;IP_CARTE&gt;:/root/project/convert_model/hardnet_per_tensor_int8.tflite
+</code></pre></div>
+<p>L'entrée et la sortie n'ont pas changé, donc le nœud non plus. On relance juste le serveur avec
+le nouveau modèle :</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>npu_server.py<span class="w"> </span>--model<span class="w"> </span>/project/convert_model/hardnet_per_tensor_int8.tflite
+</code></pre></div>
+<h2 id="la-precision">La précision</h2>
+<p>Le mode par tenseur est réputé un peu moins précis. Les deux modèles int8 ont donc été comparés au
+modèle float32 sur les 70 images, sur le PC :</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>optimisation/compare_precision.py<span class="w"> </span>tache_30/images_waterfall<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>convert_model/hardnet_simdata_tf/hardnet_simdata_1024_512_float32.tflite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>convert_model/hardnet_simdata_tf/hardnet_simdata_1024_512_full_integer_quant.tflite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>convert_model/hardnet_simdata_tf_per_tensor/hardnet_simdata_1024_512_full_integer_quant.tflite
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Comparé au modèle float32</th>
+<th>Par canal</th>
+<th>Par tenseur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recouvrement du câble</td>
+<td>99,1 %</td>
+<td>98,2 %</td>
+</tr>
+<tr>
+<td>Moins bonne image</td>
+<td>98,1 %</td>
+<td>96,4 %</td>
+</tr>
+<tr>
+<td>Écart moyen de position du câble</td>
+<td>0,37 pixel</td>
+<td>0,35 pixel</td>
+</tr>
+<tr>
+<td>Lignes où le câble n'est pas trouvé (sur 30 678)</td>
+<td>3</td>
+<td>44</td>
+</tr>
+</tbody>
+</table>
+<p>Le recouvrement perd environ 1 point, mais la position du câble ne bouge pas. À noter que ces 70
+images sont aussi celles de la calibration.</p>
+<h2 id="le-temps">Le temps</h2>
+<p>Premier essai sur une image, avec <code>infer_hardnet_npu_pt.py</code>. Le premier lancement sert à compiler,
+c'est le second qui donne le vrai temps.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>infer_hardnet_npu_pt.py<span class="w"> </span>images_waterfall/waterfall_0000.png
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Par canal</th>
+<th>Par tenseur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Script de test, une image</td>
+<td>253 ms</td>
+<td>159 à 171 ms</td>
+</tr>
+<tr>
+<td>Chaîne ROS complète (440 images)</td>
+<td>265 ms</td>
+<td>174 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Dans la chaîne, on passe de 265 à 174 ms par image.</p>
+<h2 id="la-verification-par-le-profil">La vérification par le profil</h2>
+<p>Et le profil, refait avec le nouveau modèle :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>infer_hardnet_npu_profil_pt.py<span class="w"> </span>images_waterfall/waterfall_0000.png<span class="w"> </span>&gt;<span class="w"> </span>profil_npu_pt.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Par image</th>
+<th>Par canal</th>
+<th>Par tenseur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opérations « BatchNorm »</td>
+<td>70, soit 108 ms</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Lu dans la DDR</td>
+<td>582 Mo</td>
+<td>361 Mo</td>
+</tr>
+<tr>
+<td>Écrit dans la DDR</td>
+<td>321 Mo</td>
+<td>113 Mo</td>
+</tr>
+<tr>
+<td>Trafic DDR total</td>
+<td>903 Mo</td>
+<td>474 Mo</td>
+</tr>
+</tbody>
+</table>
+<p>Les opérations « BatchNorm » ont bien disparu, et le trafic avec la DDR a presque été divisé par
+deux.</p>
+<p>Le total du profil passe en revanche de 393 à 580 ms. Le pilote découpe maintenant les
+convolutions en 2 349 opérations au lieu de 816, et le profil ajoute un petit délai à chacune. Ce
+total ne reflète donc plus le temps réel. La raison de ce découpage reste à trouver.</p>
+<h2 id="dans-la-chaine">Dans la chaîne</h2>
+<p><img alt="Détection avec le modèle par tenseur" src="img/overlay_par_tenseur.png" /></p>
+<p><em>Le même passage du sonar, avec le modèle par tenseur.</em></p>
+<p>La colonne d'eau et le câble sont au même endroit qu'avec l'ancien modèle.</p>
+<p>Avec les deux modèles, le début des parties obliques du câble n'est pas détecté dans la chaîne. On
+a donc repris l'image <code>waterfall_0000</code>, qui a une partie oblique, avec le float32 sur le PC et les
+deux int8 sur le NPU. Les trois la détectent en entier. La différence vient donc de l'image reçue dans la chaîne ROS,
+pas de la quantification.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="08_profil.html" class="btn btn-neutral float-left" title="7. Où passe le temps"><span class="icon icon-circle-arrow-left"></span> Précédent</a>
+        <a href="10_bilan.html" class="btn btn-neutral float-right" title="9. Bilan">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="08_profil.html" style="color: #fcfcfc">&laquo; Précédent</a></span>
+    
+    
+      <span><a href="10_bilan.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

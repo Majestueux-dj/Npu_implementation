@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>4. Brancher le NPU sur ROS - DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "4. Brancher le NPU sur ROS";
+        var mkdocs_page_input_path = "05_integration_ros.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Accueil</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="02_preparer_la_carte.html">1. Préparer la carte</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="04_hardnet_sur_le_npu.html">3. HarDNet sur le NPU</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">4. Brancher le NPU sur ROS</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#un-serveur-pour-le-npu">Un serveur pour le NPU</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#les-changements-dans-le-paquet">Les changements dans le paquet</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lechange-entre-le-nud-et-le-serveur">L'échange entre le nœud et le serveur</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#lancer-la-chaine">Lancer la chaîne</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="07_entree_int8.html">6. Envoyer l'image en int8</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="08_profil.html">7. Où passe le temps</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="09_par_tenseur.html">8. Quantifier par tenseur</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">4. Brancher le NPU sur ROS</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="4-brancher-le-npu-sur-ros">4. Brancher le NPU sur ROS</h1>
+<p>Sur la Jetson, le nœud <code>cable_detection_ai</code> fait tourner le modèle avec TensorRT. Sur la carte,
+c'est le NPU qui s'occupe de faire tourner le modèle. Il a donc fallu modifier le nœud pour
+qu'il envoie l'image au NPU. Le reste du nœud n'a pas changé.</p>
+<h2 id="un-serveur-pour-le-npu">Un serveur pour le NPU</h2>
+<p>Le souci, c'est que le nœud tourne dans <code>project_ros</code>, sous Humble, et que les bibliothèques du
+NPU n'y fonctionnent pas. Il ne pouvait donc pas utiliser le NPU lui-même.</p>
+<p>D'où l'idée d'un petit serveur Python, <code>npu_server.py</code>, qui tourne dans le conteneur <code>npu</code>. Il
+charge le modèle au démarrage et attend les images. Côté nœud, un client C++, <code>NpuClientEngine</code>,
+lui envoie chaque image et récupère le résultat.</p>
+<p>L'image passe par un socket Unix, <code>/project/npu.sock</code>, placé dans le dossier partagé par les deux
+conteneurs.</p>
+<div class="mermaid">flowchart LR
+    subgraph R["project_ros (Humble)"]
+        N["cable_detection_ai"] --- C["NpuClientEngine"]
+    end
+    subgraph P["npu (Ubuntu 24.04)"]
+        S["npu_server.py"] --&gt; T["TFLite + NPU"]
+    end
+    C --&gt;|"image, 6,3 Mo"| S
+    S --&gt;|"masque, 2,1 Mo"| C</div>
+<h2 id="les-changements-dans-le-paquet">Les changements dans le paquet</h2>
+<p>Tout a été fait sur une copie du paquet. Le code d'origine n'a pas été touché.</p>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Changement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npu_client_engine.cpp</code> et <code>.hpp</code></td>
+<td>nouveaux : le client du serveur</td>
+</tr>
+<tr>
+<td><code>trt_engine.cpp</code> et <code>.hpp</code></td>
+<td>supprimés</td>
+</tr>
+<tr>
+<td><code>cable_detector_ai.cpp</code> et <code>.hpp</code></td>
+<td><code>TrtEngine</code> remplacé par <code>NpuClientEngine</code></td>
+</tr>
+<tr>
+<td><code>CMakeLists.txt</code></td>
+<td>CUDA et TensorRT retirés</td>
+</tr>
+<tr>
+<td><code>config/params.yaml</code></td>
+<td><code>engine_path</code> donne maintenant le chemin du socket</td>
+</tr>
+</tbody>
+</table>
+<p>Le client a les mêmes fonctions que l'ancien moteur TensorRT. La préparation de l'image, le calcul
+de la position du câble et la publication n'ont pas changé.</p>
+<h2 id="lechange-entre-le-nud-et-le-serveur">L'échange entre le nœud et le serveur</h2>
+<p>À la connexion, le serveur indique la taille de l'image qu'il attend et celle du résultat qu'il
+renvoie. Ensuite, pour chaque image :</p>
+<ol>
+<li>le nœud prépare l'image et l'envoie en float32, dans l'ordre NCHW ;</li>
+<li>le serveur la remet dans l'ordre NHWC attendu par le modèle ;</li>
+<li>le NPU calcule ;</li>
+<li>le serveur renvoie le masque, un entier par pixel.</li>
+</ol>
+<p>Si le serveur redémarre, le client se reconnecte seul.</p>
+<h2 id="lancer-la-chaine">Lancer la chaîne</h2>
+<p>Sur la carte, dans le conteneur <code>npu</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>npu_server.py
+</code></pre></div>
+<p>Dans <code>project_ros</code>, un terminal par nœud :</p>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>launch<span class="w"> </span>sidescan_processing<span class="w"> </span>sidescan_processing.launch.py
+ros2<span class="w"> </span>launch<span class="w"> </span>cable_detection_ai<span class="w"> </span>cable_detection_ai.launch.py
+ros2<span class="w"> </span>launch<span class="w"> </span>cable_tracker<span class="w"> </span>cable_tracker.launch.py
+</code></pre></div>
+<p>Sur le PC, le bag du sonar est joué depuis le conteneur Humble. Le conteneur se lance avec le
+script du dossier <code>ros2_ws_gui</code>, et chaque terminal doit sourcer ROS :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/workspace/ros2_ws_gui<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./docker/run_humble.sh
+<span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+<span class="nb">source</span><span class="w"> </span>/ws/install/setup.bash
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>bag<span class="w"> </span>play<span class="w"> </span>/projet/tache_30/rosbag_sim_reference_2026-11-30/sim_reference_2026-11-30<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--topics<span class="w"> </span>/unity_simulation/side_scan_data<span class="w"> </span>--start-offset<span class="w"> </span><span class="m">492</span><span class="w"> </span>--disable-keyboard-controls
+</code></pre></div>
+<p>Pour voir la détection, dans un autre terminal du conteneur, on lance <code>rqt_image_view</code> et on choisit
+<code>/cable_detector_ai/overlay</code> :</p>
+<div class="highlight"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>rqt_image_view<span class="w"> </span>rqt_image_view
+</code></pre></div>
+<p>Avec la chaîne complète, le temps de détection est de 303 ms par image.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="04_hardnet_sur_le_npu.html" class="btn btn-neutral float-left" title="3. HarDNet sur le NPU"><span class="icon icon-circle-arrow-left"></span> Précédent</a>
+        <a href="06_jazzy.html" class="btn btn-neutral float-right" title="5. Passer à ROS 2 Jazzy">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="04_hardnet_sur_le_npu.html" style="color: #fcfcfc">&laquo; Précédent</a></span>
+    
+    
+      <span><a href="06_jazzy.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>3. HarDNet sur le NPU - DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "3. HarDNet sur le NPU";
+        var mkdocs_page_input_path = "04_hardnet_sur_le_npu.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Accueil</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="02_preparer_la_carte.html">1. Préparer la carte</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">3. HarDNet sur le NPU</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#la-vitesse">La vitesse</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#le-demarrage">Le démarrage</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#le-resultat-en-images">Le résultat en images</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="05_integration_ros.html">4. Brancher le NPU sur ROS</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="07_entree_int8.html">6. Envoyer l'image en int8</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="08_profil.html">7. Où passe le temps</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="09_par_tenseur.html">8. Quantifier par tenseur</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">3. HarDNet sur le NPU</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="3-hardnet-sur-le-npu">3. HarDNet sur le NPU</h1>
+<p>Une fois le modèle converti, restait à voir s'il passait sur le NPU, à quelle vitesse, et si le
+câble était bien détecté.</p>
+<h2 id="la-vitesse">La vitesse</h2>
+<p>Copie des modèles sur la carte, depuis le PC :</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>~/workspace/convert_model/hardnet_simdata_tf/*.tflite<span class="w"> </span>root@&lt;IP_CARTE&gt;:/root/project/convert_model/
+</code></pre></div>
+<p>Puis, dans le conteneur <code>npu</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+<span class="nv">BM</span><span class="o">=</span>/project/npu_build/build_vxd/_deps/tensorflow-build/tools/benchmark/benchmark_model
+<span class="nv">USE_GPU_INFERENCE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="nv">$BM</span><span class="w"> </span>--graph<span class="o">=</span>convert_model/hardnet_simdata_1024_512_integer_quant.tflite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--external_delegate_path<span class="o">=</span>npu_build/build_vxd/libvx_delegate.so<span class="w"> </span>--num_runs<span class="o">=</span><span class="m">10</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Processeur (ONNX Runtime)</th>
+<th>NPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temps par image</td>
+<td>16,4 s</td>
+<td>0,26 s</td>
+</tr>
+<tr>
+<td>Images par seconde</td>
+<td>0,06</td>
+<td>3,8</td>
+</tr>
+</tbody>
+</table>
+<p>Au lancement, deux messages <code>ERROR: Int64 … is not supported</code> s'affichent, mais le programme
+continue. Ils viennent de la dernière couche, <code>ArgMax</code>, qui sort des entiers 64 bits. Le NPU ne les
+gère pas, donc cette couche tourne sur le processeur. Le reste du modèle tourne sur le NPU.</p>
+<h2 id="le-demarrage">Le démarrage</h2>
+<p>Au début, la première image prenait 4 minutes 20, à chaque lancement. C'est le temps que met le
+pilote pour compiler le modèle, et il recommençait à chaque fois. Deux variables d'environnement
+lui permettent de garder cette compilation dans un dossier :</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/project/npu_cache
+<span class="nv">VIV_VX_ENABLE_CACHE_GRAPH_BINARY</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">VIV_VX_CACHE_BINARY_GRAPH_DIR</span><span class="o">=</span>/project/npu_cache<span class="w"> </span><span class="nv">USE_GPU_INFERENCE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">$BM</span><span class="w"> </span>--graph<span class="o">=</span>convert_model/hardnet_simdata_1024_512_integer_quant.tflite<span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>--external_delegate_path<span class="o">=</span>npu_build/build_vxd/libvx_delegate.so<span class="w"> </span>--num_runs<span class="o">=</span><span class="m">10</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sans cache</th>
+<th>Avec cache</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Démarrage</td>
+<td>4 min 20</td>
+<td>1,4 s</td>
+</tr>
+<tr>
+<td>Temps par image</td>
+<td>0,26 s</td>
+<td>0,26 s</td>
+</tr>
+</tbody>
+</table>
+<p>Quand on change de modèle, le premier lancement recompile.</p>
+<h2 id="le-resultat-en-images">Le résultat en images</h2>
+<p>Pour voir ce que détecte le modèle, le script Python d'exemple a été adapté à HarDNet. Il colore
+le résultat : noir pour le fond, bleu pour la colonne d'eau, rouge pour le câble. Il utilise
+<code>ai-edge-litert</code>, car <code>tflite_runtime</code> n'existe pas pour Python 3.12.</p>
+<div class="highlight"><pre><span></span><code>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>python3-pip
+pip<span class="w"> </span>install<span class="w"> </span>--break-system-packages<span class="w"> </span>ai-edge-litert<span class="w"> </span>opencv-python-headless
+<span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>infer_hardnet_npu.py<span class="w"> </span>images_waterfall/waterfall_0000.png
+</code></pre></div>
+<p>Le script écrit <code>output_data.jpg</code> (le masque) et <code>segmented_output.jpg</code> (le masque sur l'image).</p>
+<p><img alt="Masque produit par le NPU" src="img/npu_waterfall_0000_masque.jpg" /></p>
+<p><em>Le masque produit par le NPU, image <code>waterfall_0000</code>.</em></p>
+<p><img alt="Masque superposé à l'image sonar" src="img/npu_waterfall_0000_superpose.jpg" /></p>
+<p><em>Le même masque, posé sur l'image sonar.</em></p>
+<p>On retrouve bien le câble en rouge, à droite, là où on le voit sur l'image sonar. La colonne
+d'eau est en bleu au centre.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="03_convertir_le_modele.html" class="btn btn-neutral float-left" title="2. Convertir le modèle"><span class="icon icon-circle-arrow-left"></span> Précédent</a>
+        <a href="05_integration_ros.html" class="btn btn-neutral float-right" title="4. Brancher le NPU sur ROS">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="03_convertir_le_modele.html" style="color: #fcfcfc">&laquo; Précédent</a></span>
+    
+    
+      <span><a href="05_integration_ros.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

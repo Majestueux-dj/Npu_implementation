@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>7. Où passe le temps - DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "7. O\u00f9 passe le temps";
+        var mkdocs_page_input_path = "08_profil.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Accueil</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="02_preparer_la_carte.html">1. Préparer la carte</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="04_hardnet_sur_le_npu.html">3. HarDNet sur le NPU</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="05_integration_ros.html">4. Brancher le NPU sur ROS</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="07_entree_int8.html">6. Envoyer l'image en int8</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">7. Où passe le temps</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#la-mesure">La mesure</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#les-temps-par-type-doperation">Les temps par type d'opération</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#les-operations-batchnorm">Les opérations « BatchNorm »</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-memoire-du-npu">La mémoire du NPU</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="09_par_tenseur.html">8. Quantifier par tenseur</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">7. Où passe le temps</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="7-ou-passe-le-temps">7. Où passe le temps</h1>
+<p>Pour aller plus loin, il fallait savoir où le NPU passe son temps. Le pilote sait le mesurer,
+opération par opération, quand on active son profil.</p>
+<h2 id="la-mesure">La mesure</h2>
+<p>Il suffit d'ajouter ces variables d'environnement dans une copie du script de test :</p>
+<div class="highlight"><pre><span></span><code><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;VIV_VX_ENABLE_CACHE_GRAPH_BINARY&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;0&#39;</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;VIV_VX_DEBUG_LEVEL&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;1&#39;</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;VIV_VX_PROFILE&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;1&#39;</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;CNN_PERF&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;1&#39;</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">&#39;NN_EXT_SHOW_PERF&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;1&#39;</span>
+</code></pre></div>
+<p>Le cache est désactivé pour que le pilote recompile le modèle et décrive chaque opération. Le
+script s'appelle <code>infer_hardnet_npu_profil.py</code>. Attention à bien arrêter la chaîne avant, sinon le
+profil reste bloqué. Dans le conteneur <code>jazzy</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>infer_hardnet_npu_profil.py<span class="w"> </span>images_waterfall/waterfall_0000.png<span class="w"> </span>&gt;<span class="w"> </span>profil_npu.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+</code></pre></div>
+<p>Le journal fait plusieurs mégaoctets. Pour s'y retrouver, <code>analyse_profil_npu.py</code> regroupe les
+opérations par type et additionne leurs temps, sur le PC :</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>root@&lt;IP_CARTE&gt;:/root/project/profil_npu.log<span class="w"> </span>~/workspace/optimisation/
+python3<span class="w"> </span>~/workspace/optimisation/analyse_profil_npu.py<span class="w"> </span>~/workspace/optimisation/profil_npu.log
+</code></pre></div>
+<h2 id="les-temps-par-type-doperation">Les temps par type d'opération</h2>
+<table>
+<thead>
+<tr>
+<th>Opération</th>
+<th>Temps</th>
+<th>Part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convolutions</td>
+<td>142 ms</td>
+<td>36 %</td>
+</tr>
+<tr>
+<td>« BatchNorm »</td>
+<td>108 ms</td>
+<td>27 %</td>
+</tr>
+<tr>
+<td>Copies de données</td>
+<td>88 ms</td>
+<td>22 %</td>
+</tr>
+<tr>
+<td>Réorganisation des données</td>
+<td>32 ms</td>
+<td>8 %</td>
+</tr>
+<tr>
+<td>Autres (redimensionnement, conversions…)</td>
+<td>23 ms</td>
+<td>6 %</td>
+</tr>
+</tbody>
+</table>
+<p>Le total fait 393 ms, alors qu'une image prend 253 ms sans profil. Le profil ralentit le NPU, il
+vaut donc mieux regarder les parts que les durées.</p>
+<h2 id="les-operations-batchnorm">Les opérations « BatchNorm »</h2>
+<p>Le modèle converti ne contient aucune couche BatchNorm, mais le NPU exécute 70 opérations
+<code>vxcBatchNorm_F16_F16_F16_toU8</code>, soit 27 % du temps. Le modèle a aussi 70 convolutions quantifiées
+par canal.</p>
+<h2 id="la-memoire-du-npu">La mémoire du NPU</h2>
+<p>La mémoire interne du NPU fait 254 Ko. L'image d'entrée fait 1,6 Mo, et la sortie d'une seule
+couche du début du modèle fait 12,6 Mo. Le NPU ne peut donc pas tout garder : il lit un
+morceau dans la DDR, le calcule, et réécrit le résultat dans la DDR.</p>
+<div class="mermaid">flowchart LR
+    D["DDR de la carte&lt;br/&gt;plusieurs Go, lente"] &lt;--&gt;|"allers-retours&lt;br/&gt;à chaque couche"| N["NPU&lt;br/&gt;mémoire interne 254 Ko, rapide"]</div>
+<p>Le profil donne le trafic avec la DDR :</p>
+<table>
+<thead>
+<tr>
+<th>Par image</th>
+<th>Volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lu dans la DDR</td>
+<td>582 Mo</td>
+</tr>
+<tr>
+<td>Écrit dans la DDR</td>
+<td>321 Mo</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>903 Mo</td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="07_entree_int8.html" class="btn btn-neutral float-left" title="6. Envoyer l'image en int8"><span class="icon icon-circle-arrow-left"></span> Précédent</a>
+        <a href="09_par_tenseur.html" class="btn btn-neutral float-right" title="8. Quantifier par tenseur">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="07_entree_int8.html" style="color: #fcfcfc">&laquo; Précédent</a></span>
+    
+    
+      <span><a href="09_par_tenseur.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

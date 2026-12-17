@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="None" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Accueil";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Accueil</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#resume">Résumé</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#les-temps">Les temps</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-chaine-de-traitement">La chaîne de traitement</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="02_preparer_la_carte.html">1. Préparer la carte</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="04_hardnet_sur_le_npu.html">3. HarDNet sur le NPU</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="05_integration_ros.html">4. Brancher le NPU sur ROS</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="07_entree_int8.html">6. Envoyer l'image en int8</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="08_profil.html">7. Où passe le temps</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="09_par_tenseur.html">8. Quantifier par tenseur</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">Accueil</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="detection-du-cable-sur-le-npu">Détection du câble sur le NPU</h1>
+<p>Cette documentation est la troisième partie du travail. La première décrit l'installation de la
+carte (documentation HUMMINGBOARD 8P EDGE AI). La deuxième décrit la prise en main de la chaîne
+ROS 2 (documentation PRISE EN MAIN DU PROJET).</p>
+<p>Celle-ci porte sur la détection du câble avec le NPU de la carte, et sur son optimisation.</p>
+<h2 id="resume">Résumé</h2>
+<p>Sur le processeur de la carte, le modèle mettait 16 secondes par image. Il a fallu installer les
+logiciels du NPU, convertir le modèle en int8 et le brancher sur la chaîne ROS. Avec le NPU, on est
+descendu à 303 ms par image.</p>
+<p>La chaîne est ensuite passée sous ROS 2 Jazzy. Deux changements ont permis d'aller plus loin :
+envoyer l'image directement en int8, et reconvertir le modèle en mode par tenseur. On est
+aujourd'hui à 174 ms par image.</p>
+<h2 id="les-temps">Les temps</h2>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Temps par image</th>
+<th>Images par seconde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processeur de la carte (ONNX Runtime)</td>
+<td>16,4 s</td>
+<td>0,06</td>
+</tr>
+<tr>
+<td>NPU dans la chaîne ROS</td>
+<td>303 ms</td>
+<td>3,3</td>
+</tr>
+<tr>
+<td>Image envoyée en int8</td>
+<td>265 ms</td>
+<td>3,8</td>
+</tr>
+<tr>
+<td>Modèle quantifié par tenseur</td>
+<td>174 ms</td>
+<td>5,7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="la-chaine-de-traitement">La chaîne de traitement</h2>
+<div class="mermaid">flowchart LR
+    B["Sonar&lt;br/&gt;(rosbag, PC)"] --&gt; W["sidescan_processing&lt;br/&gt;image waterfall"]
+    W --&gt; D["cable_detection_ai&lt;br/&gt;prépare l'image"]
+    D &lt;--&gt;|socket| S["serveur NPU&lt;br/&gt;HarDNet int8"]
+    D --&gt; T["cable_tracker&lt;br/&gt;suit le câble"]</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="02_preparer_la_carte.html" class="btn btn-neutral float-right" title="1. Préparer la carte">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+    
+      <span><a href="02_preparer_la_carte.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-17 12:38:56.458756+00:00
+-->

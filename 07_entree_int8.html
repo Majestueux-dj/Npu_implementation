@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>6. Envoyer l'image en int8 - DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "6. Envoyer l\u0027image en int8";
+        var mkdocs_page_input_path = "07_entree_int8.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Accueil</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="02_preparer_la_carte.html">1. Préparer la carte</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="04_hardnet_sur_le_npu.html">3. HarDNet sur le NPU</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="05_integration_ros.html">4. Brancher le NPU sur ROS</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">6. Envoyer l'image en int8</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#le-trajet-de-limage">Le trajet de l'image</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#le-changement">Le changement</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-conversion-dans-le-nud">La conversion dans le nœud</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#les-fichiers-modifies">Les fichiers modifiés</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#le-resultat">Le résultat</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="08_profil.html">7. Où passe le temps</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="09_par_tenseur.html">8. Quantifier par tenseur</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">6. Envoyer l'image en int8</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="6-envoyer-limage-en-int8">6. Envoyer l'image en int8</h1>
+<p>Pour gagner du temps, on a d'abord suivi le trajet de l'image, du nœud jusqu'au NPU.</p>
+<h2 id="le-trajet-de-limage">Le trajet de l'image</h2>
+<div class="mermaid">flowchart LR
+    A["Image waterfall&lt;br/&gt;pixels 0 à 255"] --&gt;|"nœud : x / 127,5 − 1"| B["float32&lt;br/&gt;ordre NCHW"]
+    B --&gt;|"socket, 6,3 Mo"| C["serveur :&lt;br/&gt;remise en ordre NHWC"]
+    C --&gt; D["NPU : conversion&lt;br/&gt;en int8"]
+    D --&gt; E["calcul int8"]</div>
+<p>Le nœud convertit l'image en float32, le serveur change l'ordre des données en Python, puis la
+première couche du modèle la remet en int8.</p>
+<h2 id="le-changement">Le changement</h2>
+<p>La conversion avait aussi produit <code>full_integer_quant</code>, qui prend directement une image en int8,
+dans l'ordre NHWC. Le nœud fait donc maintenant la conversion en int8 lui-même, et envoie l'image
+déjà dans le bon ordre. Le serveur n'a plus rien à réorganiser.</p>
+<h2 id="la-conversion-dans-le-nud">La conversion dans le nœud</h2>
+<p>La valeur à envoyer pour un pixel <code>p</code> est :</p>
+<blockquote>
+<p>q = arrondi((p / 127,5 − 1) × 128), limité entre −128 et 127</p>
+</blockquote>
+<p>Comme un pixel n'a que 256 valeurs possibles, le nœud calcule ces 256 résultats au démarrage et
+les garde dans une table. Ensuite, pour chaque pixel, il lit la table.</p>
+<table>
+<thead>
+<tr>
+<th>Pixel</th>
+<th>Valeur envoyée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>−128</td>
+</tr>
+<tr>
+<td>64</td>
+<td>−64</td>
+</tr>
+<tr>
+<td>255</td>
+<td>127</td>
+</tr>
+</tbody>
+</table>
+<p>Avant de toucher au nœud, on a testé l'idée sur une image avec <code>infer_hardnet_npu_test.py</code>. C'est une
+copie de <code>infer_hardnet_npu.py</code> qui charge <code>full_integer_quant</code> et lui donne l'image en int8. Dans
+le conteneur <code>jazzy</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>infer_hardnet_npu_test.py<span class="w"> </span>images_waterfall/waterfall_0000.png
+</code></pre></div>
+<p>Le résultat est le même, au pixel près, qu'avec <code>integer_quant</code>.</p>
+<h2 id="les-fichiers-modifies">Les fichiers modifiés</h2>
+<table>
+<thead>
+<tr>
+<th>Fichier</th>
+<th>Changement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npu_client_engine.hpp</code> et <code>.cpp</code></td>
+<td>tampon d'entrée en <code>int8_t</code>, un octet par valeur</td>
+</tr>
+<tr>
+<td><code>cable_detector_ai.cpp</code></td>
+<td><code>preprocess()</code> remplit l'image en int8 et en NHWC, avec la table</td>
+</tr>
+<tr>
+<td><code>npu_server.py</code></td>
+<td>modèle <code>full_integer_quant</code>, plus de remise en ordre</td>
+</tr>
+</tbody>
+</table>
+<p>Il reste à recompiler le paquet et à relancer le serveur avec le nouveau modèle :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project/ros2_ws_jazzy
+<span class="nb">source</span><span class="w"> </span>/opt/ros/jazzy/setup.bash
+colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<span class="w"> </span>--packages-select<span class="w"> </span>cable_detection_ai
+<span class="nb">cd</span><span class="w"> </span>/project
+python3<span class="w"> </span>npu_server.py<span class="w"> </span>--model<span class="w"> </span>/project/convert_model/hardnet_simdata_1024_512_full_integer_quant.tflite
+</code></pre></div>
+<h2 id="le-resultat">Le résultat</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Avant</th>
+<th>Après</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Données envoyées par image</td>
+<td>6,3 Mo</td>
+<td>1,6 Mo</td>
+</tr>
+<tr>
+<td>Temps du serveur par image</td>
+<td>300 ms</td>
+<td>265 ms</td>
+</tr>
+</tbody>
+</table>
+<p>L'image envoyée est quatre fois plus légère, chaque valeur passant de 4 octets à 1. On gagne
+35 ms par image.</p>
+<p><img alt="Détection avec l'entrée int8" src="img/overlay_par_canal.png" /></p>
+<p><em>La détection avec l'image envoyée en int8.</em></p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="06_jazzy.html" class="btn btn-neutral float-left" title="5. Passer à ROS 2 Jazzy"><span class="icon icon-circle-arrow-left"></span> Précédent</a>
+        <a href="08_profil.html" class="btn btn-neutral float-right" title="7. Où passe le temps">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="06_jazzy.html" style="color: #fcfcfc">&laquo; Précédent</a></span>
+    
+    
+      <span><a href="08_profil.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

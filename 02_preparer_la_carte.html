@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="fr" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Majestueux DJOSSOU" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>1. Préparer la carte - DÉTECTION DU CÂBLE SUR LE NPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "1. Pr\u00e9parer la carte";
+        var mkdocs_page_input_path = "02_preparer_la_carte.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home"> DÉTECTION DU CÂBLE SUR LE NPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Rechercher des documents" aria-label="Rechercher des documents" title="Tapez vos mots clés ici" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Menu de navigation">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="index.html">Accueil</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">1. Préparer la carte</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#ce-qui-etait-deja-installe">Ce qui était déjà installé</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#la-version-de-la-glibc">La version de la glibc</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#un-second-conteneur-pour-le-npu">Un second conteneur pour le NPU</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#installer-les-logiciels-du-npu">Installer les logiciels du NPU</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#les-bibliotheques-nxp">Les bibliothèques NXP</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#tim-vx-tensorflow-lite-et-le-delegate">TIM-VX, TensorFlow Lite et le delegate</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#test-avec-un-modele-dexemple">Test avec un modèle d'exemple</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="03_convertir_le_modele.html">2. Convertir le modèle</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="04_hardnet_sur_le_npu.html">3. HarDNet sur le NPU</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="05_integration_ros.html">4. Brancher le NPU sur ROS</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="06_jazzy.html">5. Passer à ROS 2 Jazzy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="07_entree_int8.html">6. Envoyer l'image en int8</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="08_profil.html">7. Où passe le temps</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="09_par_tenseur.html">8. Quantifier par tenseur</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="10_bilan.html">9. Bilan</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Menu de navigation sur mobile">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">DÉTECTION DU CÂBLE SUR LE NPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="index.html" class="icon icon-home" aria-label="Documents"></a></li>
+      <li class="breadcrumb-item active">1. Préparer la carte</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="1-preparer-la-carte">1. Préparer la carte</h1>
+<p>La carte tourne sous une Debian fournie par SolidRun, pas sous l'image officielle de NXP. Avant
+d'installer quoi que ce soit, on a donc regardé ce qui était déjà là pour le NPU.</p>
+<h2 id="ce-qui-etait-deja-installe">Ce qui était déjà installé</h2>
+<p>Sur la carte, hors conteneur :</p>
+<div class="highlight"><pre><span></span><code>uname<span class="w"> </span>-a
+ls<span class="w"> </span>-l<span class="w"> </span>/dev/galcore
+dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;galcore|npu&quot;</span>
+find<span class="w"> </span>/<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;libOpenVX*&quot;</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null
+cat<span class="w"> </span>/etc/os-release
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Vérification</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Système</td>
+<td>Debian 12, noyau NXP 6.6.52</td>
+</tr>
+<tr>
+<td>Pilote du NPU (<code>galcore</code>)</td>
+<td>présent, version 6.4.11</td>
+</tr>
+<tr>
+<td>Accès au NPU (<code>/dev/galcore</code>)</td>
+<td>présent</td>
+</tr>
+<tr>
+<td>Bibliothèques OpenVX, TIM-VX, TensorFlow Lite</td>
+<td>absentes</td>
+</tr>
+</tbody>
+</table>
+<p>Le pilote était bien là, mais il manquait toutes les bibliothèques pour s'en servir.</p>
+<h2 id="la-version-de-la-glibc">La version de la glibc</h2>
+<p>NXP fournit les bibliothèques qui vont avec ce pilote, mais elles demandent au moins la glibc 2.38.</p>
+<table>
+<thead>
+<tr>
+<th>Système</th>
+<th>Version de la glibc</th>
+<th>Les bibliothèques NXP fonctionnent ?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La carte (Debian 12)</td>
+<td>2.36</td>
+<td>non</td>
+</tr>
+<tr>
+<td>Le conteneur ROS <code>project_ros</code> (Ubuntu 22.04, Humble)</td>
+<td>2.35</td>
+<td>non</td>
+</tr>
+<tr>
+<td>Ubuntu 24.04</td>
+<td>2.39</td>
+<td>oui</td>
+</tr>
+</tbody>
+</table>
+<p>Ni la carte ni le conteneur ROS ne l'ont. Et comme ROS 2 Humble ne tourne que sur Ubuntu 22.04, on
+ne pouvait pas mettre à jour le conteneur ROS.</p>
+<h2 id="un-second-conteneur-pour-le-npu">Un second conteneur pour le NPU</h2>
+<p>On a laissé la chaîne ROS dans <code>project_ros</code>, et créé à côté un second conteneur, <code>npu</code>, sous
+Ubuntu 24.04. Les deux partagent le dossier <code>/project</code>.</p>
+<div class="mermaid">flowchart LR
+    subgraph R["project_ros (Humble, Ubuntu 22.04)"]
+        N["nœuds ROS"]
+    end
+    subgraph P["npu (Ubuntu 24.04)"]
+        T["TensorFlow Lite + NPU"]
+    end
+    N --&gt;|image| T
+    T --&gt;|masque| N</div>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-it<span class="w"> </span>--name<span class="w"> </span>npu<span class="w"> </span>--device<span class="w"> </span>/dev/galcore<span class="w"> </span>-v<span class="w"> </span>/root/project:/project<span class="w"> </span>ubuntu:24.04<span class="w"> </span>bash
+</code></pre></div>
+<p><code>--device /dev/galcore</code> donne au conteneur l'accès au NPU. Dans les commandes, <code>&lt;IP_CARTE&gt;</code> est
+l'adresse IP de la carte.</p>
+<h2 id="installer-les-logiciels-du-npu">Installer les logiciels du NPU</h2>
+<p>Toutes les briques viennent de la même version NXP que le noyau de la carte, <code>lf-6.6.52_2.2.0</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Brique</th>
+<th>Version</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bibliothèques NXP (OpenVX)</td>
+<td>6.4.11.p2.10</td>
+<td>archive NXP copiée dans <code>/usr/lib</code></td>
+</tr>
+<tr>
+<td>TIM-VX</td>
+<td>1.2.2</td>
+<td>compilé sur la carte</td>
+</tr>
+<tr>
+<td>TensorFlow Lite</td>
+<td>2.16.2</td>
+<td>compilé sur la carte</td>
+</tr>
+<tr>
+<td>vx_delegate</td>
+<td>2.16.2</td>
+<td>compilé sur la carte</td>
+</tr>
+</tbody>
+</table>
+<h3 id="les-bibliotheques-nxp">Les bibliothèques NXP</h3>
+<p>L'archive NXP se télécharge et s'extrait sur le PC, puis on l'envoie sur la carte :</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/workspace/npu<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/workspace/npu
+wget<span class="w"> </span>https://www.nxp.com/lgfiles/NMG/MAD/YOCTO/imx-gpu-viv-6.4.11.p2.10-aarch64-accdd64.bin
+sha256sum<span class="w"> </span>imx-gpu-viv-6.4.11.p2.10-aarch64-accdd64.bin
+<span class="c1"># attendu : 8108fd146de6986486f34860227511a5101b31072b99cd78ae38afba8939fd4e</span>
+chmod<span class="w"> </span>+x<span class="w"> </span>imx-gpu-viv-6.4.11.p2.10-aarch64-accdd64.bin
+./imx-gpu-viv-6.4.11.p2.10-aarch64-accdd64.bin<span class="w"> </span>--auto-accept
+scp<span class="w"> </span>-r<span class="w"> </span>imx-gpu-viv-6.4.11.p2.10-aarch64-accdd64/gpu-core<span class="w"> </span>root@&lt;IP_CARTE&gt;:/root/project/npu_gpu-core
+</code></pre></div>
+<p>Ensuite, dans le conteneur <code>npu</code>, on copie les bibliothèques dans <code>/usr/lib</code> :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project/npu_gpu-core/usr/lib
+cp<span class="w"> </span>-a<span class="w"> </span>libOpenVX.so*<span class="w"> </span>libOpenVXU.so<span class="w"> </span>libVSC.so<span class="w"> </span>libArchModelSw.so<span class="w"> </span>libNNArchPerf.so<span class="w"> </span>libOvx*.so<span class="w"> </span>libCLC.so<span class="w"> </span>libGLSLC.so<span class="w"> </span>libSPIRV_viv.so<span class="w"> </span>/usr/lib/
+cp<span class="w"> </span>-a<span class="w"> </span>mx8mp/*.so<span class="w"> </span>/usr/lib/
+cp<span class="w"> </span>-a<span class="w"> </span>wayland/libGAL.so<span class="w"> </span>/usr/lib/
+cp<span class="w"> </span>-r<span class="w"> </span>/project/npu_gpu-core/usr/include/VX<span class="w"> </span>/usr/include/
+<span class="nb">cd</span><span class="w"> </span>/usr/lib
+rm<span class="w"> </span>libOpenVX.so<span class="w"> </span>libOpenVX.so.1
+ln<span class="w"> </span>-s<span class="w"> </span>libOpenVX.so.1.3.0<span class="w"> </span>libOpenVX.so.1
+ln<span class="w"> </span>-s<span class="w"> </span>libOpenVX.so.1<span class="w"> </span>libOpenVX.so
+ldconfig
+</code></pre></div>
+<p>Les lignes <code>rm</code> et <code>ln</code> refont les liens symboliques, que <code>scp -r</code> avait remplacés par des copies.</p>
+<p>Pour vérifier, un petit programme C ouvre le NPU et affiche son nom. Il a bien répondu
+<code>implementation=Vivante</code>.</p>
+<h3 id="tim-vx-tensorflow-lite-et-le-delegate">TIM-VX, TensorFlow Lite et le delegate</h3>
+<p>Ces trois briques se compilent sur la carte, dans le conteneur <code>npu</code> :</p>
+<div class="highlight"><pre><span></span><code>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>git<span class="w"> </span>cmake<span class="w"> </span>python3<span class="w"> </span>wget<span class="w"> </span>build-essential
+mkdir<span class="w"> </span>-p<span class="w"> </span>/project/npu_build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/project/npu_build
+git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-b<span class="w"> </span>lf-6.6.52_2.2.0<span class="w"> </span>https://github.com/nxp-imx/tim-vx-imx.git
+git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-b<span class="w"> </span>lf-6.6.52_2.2.0<span class="w"> </span>https://github.com/nxp-imx/tflite-vx-delegate-imx.git
+git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>-b<span class="w"> </span>lf-6.6.52_2.2.0<span class="w"> </span>https://github.com/nxp-imx/tensorflow-imx.git
+
+cp<span class="w"> </span>-r<span class="w"> </span>/project/npu_gpu-core/usr/include/CL<span class="w"> </span>/project/npu_gpu-core/usr/include/KHR<span class="w"> </span>/usr/include/
+cmake<span class="w"> </span>-S<span class="w"> </span>tim-vx-imx<span class="w"> </span>-B<span class="w"> </span>build_timvx<span class="w"> </span>-DCONFIG<span class="o">=</span>YOCTO<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span>-DCMAKE_INSTALL_PREFIX<span class="o">=</span>/opt/tim-vx
+cmake<span class="w"> </span>--build<span class="w"> </span>build_timvx<span class="w"> </span>-j4
+cmake<span class="w"> </span>--install<span class="w"> </span>build_timvx
+
+cmake<span class="w"> </span>-S<span class="w"> </span>tflite-vx-delegate-imx<span class="w"> </span>-B<span class="w"> </span>build_vxd<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DFETCHCONTENT_SOURCE_DIR_TENSORFLOW<span class="o">=</span>/project/npu_build/tensorflow-imx<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-DTIM_VX_INSTALL<span class="o">=</span>/opt/tim-vx
+nohup<span class="w"> </span>cmake<span class="w"> </span>--build<span class="w"> </span>build_vxd<span class="w"> </span>-j4<span class="w"> </span>--target<span class="w"> </span>vx_delegate<span class="w"> </span>benchmark_model<span class="w"> </span>&gt;<span class="w"> </span>build_vxd.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-DCONFIG=YOCTO</code></td>
+<td>TIM-VX cherche les bibliothèques NXP dans <code>/usr/lib</code></td>
+</tr>
+<tr>
+<td><code>FETCHCONTENT_SOURCE_DIR_TENSORFLOW</code></td>
+<td>utilise la version NXP de TensorFlow</td>
+</tr>
+<tr>
+<td><code>nohup … &amp;</code></td>
+<td>la compilation continue si la connexion SSH se coupe</td>
+</tr>
+</tbody>
+</table>
+<p>La compilation donne <code>/project/npu_build/build_vxd/libvx_delegate.so</code> et l'outil <code>benchmark_model</code>.</p>
+<h2 id="test-avec-un-modele-dexemple">Test avec un modèle d'exemple</h2>
+<p>Avant de passer à HarDNet, on a testé avec un modèle déjà prêt pour ce NPU (<code>modele_inference/</code>).
+En cas de problème avec HarDNet, l'installation serait ainsi déjà mise hors de cause.</p>
+<p>Le modèle a tourné avec <code>benchmark_model</code>, une fois sur le processeur et une fois sur le NPU :</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/project
+<span class="nv">BM</span><span class="o">=</span>/project/npu_build/build_vxd/_deps/tensorflow-build/tools/benchmark/benchmark_model
+<span class="nv">$BM</span><span class="w"> </span>--graph<span class="o">=</span>modele_inference/yolo26s-sem-cityscape-1024_int8.tflite<span class="w"> </span>--num_threads<span class="o">=</span><span class="m">4</span><span class="w"> </span>--num_runs<span class="o">=</span><span class="m">10</span>
+<span class="nv">USE_GPU_INFERENCE</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="nv">$BM</span><span class="w"> </span>--graph<span class="o">=</span>modele_inference/yolo26s-sem-cityscape-1024_int8.tflite<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--external_delegate_path<span class="o">=</span>npu_build/build_vxd/libvx_delegate.so<span class="w"> </span>--num_runs<span class="o">=</span><span class="m">10</span>
+</code></pre></div>
+<p>La deuxième commande utilise le delegate du NPU. <code>USE_GPU_INFERENCE=0</code> demande au pilote
+d'utiliser le NPU et pas le GPU.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Processeur (4 cœurs)</th>
+<th>NPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temps par image</td>
+<td>2,01 s</td>
+<td>0,72 s</td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Navigation de pied de page">
+        <a href="index.html" class="btn btn-neutral float-left" title="Accueil"><span class="icon icon-circle-arrow-left"></span> Précédent</a>
+        <a href="03_convertir_le_modele.html" class="btn btn-neutral float-right" title="2. Convertir le modèle">Suivant <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Générée avec <a href="https://www.mkdocs.org/">MkDocs</a> avec un <a href="https://github.com/readthedocs/sphinx_rtd_theme">thème</a> fourni par <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="index.html" style="color: #fcfcfc">&laquo; Précédent</a></span>
+    
+    
+      <span><a href="03_convertir_le_modele.html" style="color: #fcfcfc">Suivant &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
