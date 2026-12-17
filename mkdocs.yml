@@ -1,0 +1,34 @@
+site_name: DÉTECTION DU CÂBLE SUR LE NPU
+site_author: Majestueux DJOSSOU
+use_directory_urls: false
+
+theme:
+  name: readthedocs
+  locale: fr
+
+nav:
+  - Accueil: index.md
+  - 1. Préparer la carte: 02_preparer_la_carte.md
+  - 2. Convertir le modèle: 03_convertir_le_modele.md
+  - 3. HarDNet sur le NPU: 04_hardnet_sur_le_npu.md
+  - 4. Brancher le NPU sur ROS: 05_integration_ros.md
+  - 5. Passer à ROS 2 Jazzy: 06_jazzy.md
+  - 6. Envoyer l'image en int8: 07_entree_int8.md
+  - 7. Où passe le temps: 08_profil.md
+  - 8. Quantifier par tenseur: 09_par_tenseur.md
+  - 9. Bilan: 10_bilan.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_div_format
+
+extra_javascript:
+  - https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js
+
+extra_css:
+  - css/extra.css
